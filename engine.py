@@ -87,7 +87,38 @@ class Confirmation:
         return False
 
 
+def read_windows_frames(url, fps, active):
+    capture = cv2.VideoCapture(
+        url, cv2.CAP_FFMPEG,
+        [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 10000, cv2.CAP_PROP_READ_TIMEOUT_MSEC, 8000],
+    )
+    next_frame = 0.0
+    try:
+        while capture.isOpened() and active():
+            ok, frame = capture.read()
+            now = time.monotonic()
+            if not ok:
+                return
+            if now < next_frame:
+                continue
+            next_frame = now + 1 / fps
+            rows, columns = frame.shape[:2]
+            ratio = min(640 / columns, 480 / rows)
+            resized = cv2.resize(frame, (round(columns * ratio), round(rows * ratio)))
+            height, width = resized.shape[:2]
+            canvas = np.zeros((480, 640, 3), dtype=np.uint8)
+            left, top = (640 - width) // 2, (480 - height) // 2
+            canvas[top:top + height, left:left + width] = resized
+            yield canvas
+    finally:
+        capture.release()
+
+
 def read_frames(url, fps, active):
+    if os.name == "nt":
+        yield from read_windows_frames(url, fps, active)
+        return
+
     # O preenchimento preserva a proporção do vídeo recebido.
     width, height = 640, 480
     size = width * height * 3

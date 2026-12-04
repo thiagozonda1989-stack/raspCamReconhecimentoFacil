@@ -5,10 +5,10 @@ if [[ $EUID != 0 ]]; then
   echo "Execute sudo bash install.sh"
   exit 1
 fi
-if [[ $(dpkg --print-architecture) != arm64 ]]; then
-  echo "Use Raspberry Pi OS Lite de 64 bits (arm64)."
-  exit 1
-fi
+case "$(dpkg --print-architecture)" in
+  arm64|amd64) ;;
+  *) echo "Use Linux de 64 bits (arm64 ou amd64)."; exit 1 ;;
+esac
 apt-get update
 apt-get install -y python3-venv curl ffmpeg openssl
 if ! id raspcam >/dev/null 2>&1; then

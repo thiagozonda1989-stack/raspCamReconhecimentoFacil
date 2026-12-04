@@ -1,0 +1,53 @@
+name: Windows portátil
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install ziglang==0.14.1
+      - run: python windows/build.py dist
+      - name: Verificar executável, modelos e painel no Windows
+        shell: pwsh
+        run: |
+          Expand-Archive dist/RaspCam-v0.2.0-Windows-x64.zip -DestinationPath smoke
+          $dir = Resolve-Path smoke/RaspCam-v0.2.0-Windows-x64
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'raspcam-test'
+          $exe = Join-Path $dir 'RaspCam.exe'
+          & $exe --check
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na validação local' }
+          $process = Start-Process $exe -ArgumentList '--smoke' -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(25)
+            do {
+              try {
+                $settings = Get-Content (Join-Path $env:LOCALAPPDATA 'RaspCam/config.json') -Raw | ConvertFrom-Json
+                $bytes = [Text.Encoding]::UTF8.GetBytes("admin:$($settings.RASPCAM_PASSWORD)")
+                $auth = "Basic " + [Convert]::ToBase64String($bytes)
+                $headers = @{Authorization = $auth}
+                $status = Invoke-RestMethod -Uri http://127.0.0.1:8080/api/status -Headers $headers -TimeoutSec 3
+                if ($status.motor -eq 'Pronto') { break }
+              } catch {}
+              Start-Sleep 1
+            } while ((Get-Date) -lt $deadline)
+            if ($status.motor -ne 'Pronto') { throw 'O motor não ficou pronto no Windows' }
+            $page = Invoke-WebRequest -Uri http://127.0.0.1:8080/ -Headers $headers
+            if ($page.Content -notmatch 'Monitoramento da entrada') { throw 'Painel não encontrado' }
+          } finally {
+            if (!$process.HasExited) { taskkill /PID $process.Id /T /F }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RaspCam-Windows-x64
+          path: dist/*

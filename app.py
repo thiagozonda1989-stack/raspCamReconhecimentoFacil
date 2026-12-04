@@ -316,12 +316,20 @@ def startup_discovery():
         app.logger.info("Descoberta ONVIF inicial indisponível.")
 
 
-if __name__ == "__main__":
+def run(on_ready=None):
     if not PASSWORD:
         raise SystemExit("Defina RASPCAM_PASSWORD antes de iniciar.")
-    from waitress import serve
+    from waitress import create_server
 
     threading.Thread(target=startup_discovery, daemon=True).start()
     threading.Thread(target=monitor, daemon=True).start()
     threading.Thread(target=mailer, daemon=True).start()
-    serve(app, host=os.getenv("RASPCAM_BIND", "127.0.0.1"), port=8080, threads=6)
+    server = create_server(app, host=os.getenv("RASPCAM_BIND", "127.0.0.1"),
+                           port=int(os.getenv("RASPCAM_PORT", "8080")), threads=6)
+    if on_ready:
+        on_ready()
+    server.run()
+
+
+if __name__ == "__main__":
+    run()

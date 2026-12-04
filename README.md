@@ -1,10 +1,18 @@
-# RaspCam v0.1.0
+# RaspCam v0.2.0
 
 Piloto para Raspberry Pi OS Lite de 64 bits (arm64). Descobre câmeras via ONVIF na inicialização e sob demanda, analisa um stream RTSP ativo, importa fotos pelo navegador e gera alertas locais de possível correspondência. O processamento facial é local. O aviso por e-mail é opcional.
 
-## Instalação
+## Windows 10/11 de 64 bits
 
-No Raspberry com rede e SSH habilitados, entre na pasta do projeto:
+1. Baixe o ZIP portátil na seção **Artifacts** da execução mais recente aprovada em [Windows portátil](https://github.com/thiagozonda1989-stack/raspCamReconhecimentoFacil/actions/workflows/windows.yml) e extraia a pasta inteira. Se o GitHub entregar um ZIP externo com os artefatos, extraia também o ZIP portátil que está dentro.
+2. Abra **RaspCam.exe**. O navegador deve abrir em **http://127.0.0.1:8080**. Se não abrir, cole esse endereço no navegador.
+3. Entre com usuário **admin** e a senha mostrada na janela do programa. Mantenha essa janela aberta durante o monitoramento.
+
+O pacote inclui Python, OpenCV e os modelos faciais. O Windows usa o backend FFmpeg do OpenCV para o RTSP. Dados e configuração ficam em `%LOCALAPPDATA%/RaspCam`. Para alterar a porta ou configurar o SMTP, feche o programa, edite o `config.json` dessa pasta e abra novamente. Adicione as chaves descritas na seção de e-mail como propriedades JSON. A porta opcional se chama `RASPCAM_PORT`.
+
+## Linux e Raspberry Pi
+
+No Raspberry Pi OS Lite arm64 ou Debian/Ubuntu amd64, entre na pasta do projeto:
 
 ```bash
 sudo bash install.sh
@@ -21,6 +29,10 @@ ssh -N -L 8080:127.0.0.1:8080 seu_usuario@IP_DO_RASPBERRY
 ```
 
 Acesse **http://localhost:8080**. Entre com usuário **admin** e o valor de `RASPCAM_PASSWORD`. O túnel protege a senha e a visualização no trajeto entre o computador e o Raspberry.
+
+## Android
+
+Abra o painel responsivo no navegador do telefone. O processamento roda no Raspberry, Linux ou Windows. Para acessar de outro equipamento, encaminhe o painel local pela VPN/túnel da sua rede ou por um proxy HTTPS autenticado. Use o endereço HTTPS do proxy no Chrome do Android. O serviço ouve somente em loopback por padrão.
 
 ## Primeiro teste com voluntários
 
