@@ -61,6 +61,10 @@ async function refresh() {
     }
     initialized = true;
   }
+  const discovery = get('discovery-result');
+  if (!discovery.textContent && data.addresses.length) {
+    discovery.textContent = discoveryText(data.addresses);
+  }
   const events = get('events');
   events.replaceChildren();
   for (const event of data.events) {
@@ -106,13 +110,17 @@ async function run(button, output, action) {
   }
 }
 
+function discoveryText(addresses) {
+  return addresses.length
+    ? 'IPs encontrados: ' + addresses.join(', ') + '. Use o IP desejado na URL RTSP abaixo.'
+    : 'Nenhuma resposta ONVIF. Você pode inserir a URL RTSP manualmente.';
+}
+
 get('discover').addEventListener('click', (event) => {
   const result = get('discovery-result');
   run(event.currentTarget, result, async () => {
     const data = await send('/api/discover', 'POST');
-    result.textContent = data.error || (data.addresses?.length
-      ? 'IPs encontrados: ' + data.addresses.join(', ') + '. Use o IP desejado na URL RTSP abaixo.'
-      : 'Nenhuma resposta ONVIF. Você pode inserir a URL RTSP manualmente.');
+    result.textContent = data.error || discoveryText(data.addresses);
   });
 });
 

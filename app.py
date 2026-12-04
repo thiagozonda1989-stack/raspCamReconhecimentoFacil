@@ -26,7 +26,7 @@ app = Flask(__name__)
 app.secret_key = secrets.token_bytes(32)
 app.config.update(MAX_CONTENT_LENGTH=32 * 1024 * 1024, SESSION_COOKIE_SAMESITE="Strict")
 lock = threading.Lock()
-state = {"camera": "Aguardando configuração", "motor": "Iniciando", "preview": None}
+state = {"camera": "Aguardando configuração", "motor": "Iniciando", "preview": None, "addresses": []}
 
 
 def db():
@@ -115,7 +115,9 @@ def preview():
 @app.post("/api/discover")
 def discovery():
     try:
-        return jsonify(addresses=discover())
+        addresses = discover()
+        show(addresses=addresses)
+        return jsonify(addresses=addresses)
     except OSError:
         return jsonify(error="Falha na descoberta. Confira a rede ou informe a URL RTSP."), 503
 
@@ -307,11 +309,19 @@ def mailer():
         time.sleep(3)
 
 
+def startup_discovery():
+    try:
+        show(addresses=discover())
+    except OSError:
+        app.logger.info("Descoberta ONVIF inicial indisponível.")
+
+
 if __name__ == "__main__":
     if not PASSWORD:
         raise SystemExit("Defina RASPCAM_PASSWORD antes de iniciar.")
     from waitress import serve
 
+    threading.Thread(target=startup_discovery, daemon=True).start()
     threading.Thread(target=monitor, daemon=True).start()
     threading.Thread(target=mailer, daemon=True).start()
     serve(app, host=os.getenv("RASPCAM_BIND", "127.0.0.1"), port=8080, threads=6)

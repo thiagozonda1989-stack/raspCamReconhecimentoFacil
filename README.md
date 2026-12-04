@@ -1,6 +1,6 @@
 # RaspCam v0.1.0
 
-Piloto para Raspberry Pi OS Lite de 64 bits (arm64). Descobre câmeras via ONVIF, analisa um stream RTSP ativo, importa fotos pelo navegador e gera alertas locais de possível correspondência. O processamento facial é local. O aviso por e-mail é opcional.
+Piloto para Raspberry Pi OS Lite de 64 bits (arm64). Descobre câmeras via ONVIF na inicialização e sob demanda, analisa um stream RTSP ativo, importa fotos pelo navegador e gera alertas locais de possível correspondência. O processamento facial é local. O aviso por e-mail é opcional.
 
 ## Instalação
 
