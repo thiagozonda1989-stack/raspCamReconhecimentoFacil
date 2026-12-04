@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="raspcam-token" content="{{ token }}">
+<title>RaspCam | Monitoramento da entrada</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="brand">RaspCam <span>v0.1.0</span></div><div id="health" role="status">Conectando ao Raspberry…</div></header>
+<main>
+<h1>Monitoramento da entrada</h1>
+<nav aria-label="Seções">
+<button data-tab="painel" aria-current="page">Painel</button>
+<button data-tab="camera">Configurar câmera</button>
+<button data-tab="pessoas">Cadastrar pessoas</button>
+</nav>
+<section id="painel">
+<div id="onboarding" class="guide">
+<h2>Primeiros passos</h2>
+<ol>
+<li><button class="link" data-go="camera">Conecte a câmera</button> usando a URL RTSP.</li>
+<li><button class="link" data-go="pessoas">Cadastre uma pessoa</button> com fotos de referência.</li>
+<li>Passe pela entrada e confira se apareceu uma possível correspondência.</li>
+</ol>
+</div>
+<div class="grid">
+<article>
+<h2 id="camera-title">Imagem da câmera</h2>
+<div class="viewer"><img id="preview" alt="Imagem atual da câmera com a área de análise destacada" hidden><p id="no-video">A imagem aparecerá após a conexão com a câmera.</p></div>
+<p id="motor"></p>
+<p id="mail-status"></p>
+</article>
+<article>
+<h2>Possíveis correspondências</h2>
+<p>Confira a imagem antes de confirmar quem chegou.</p>
+<ul id="events" class="records"></ul>
+</article>
+</div>
+</section>
+<section id="camera" hidden>
+<article>
+<h2>Conectar câmera IP</h2>
+<p>O Raspberry e a câmera devem ter comunicação pela rede local.</p>
+<button id="discover" type="button" class="secondary">Buscar câmeras ONVIF</button>
+<p id="discovery-result" role="status"></p>
+<form id="camera-form">
+<label>Nome da câmera <input name="name" value="Entrada" maxlength="80" required></label>
+<label>URL RTSP completa <input name="url" type="password" placeholder="rtsp://usuario:senha@192.168.1.10:554/stream" autocomplete="off" maxlength="2048"></label>
+<small>Use o caminho RTSP do fabricante. Após salvar, deixe este campo vazio para manter a URL atual.</small>
+<details><summary>Ajustar área e sensibilidade</summary>
+<p>A área é medida em porcentagem da imagem a partir do canto superior esquerdo. Quanto maior o limiar de similaridade, mais parecidas precisam ser as imagens.</p>
+<div class="fields">
+<label>Limiar <input type="number" name="threshold" value="0.55" step=".01" min=".35" max=".95" required></label>
+<label>Quadros/s <input type="number" name="fps" value="4" min="3" max="5" required></label>
+<label>Esquerda (%) <input type="number" name="x" value="0" min="0" max="90" required></label>
+<label>Topo (%) <input type="number" name="y" value="0" min="0" max="90" required></label>
+<label>Largura (%) <input type="number" name="w" value="100" min="10" max="100" required></label>
+<label>Altura (%) <input type="number" name="h" value="100" min="10" max="100" required></label>
+</div>
+</details>
+<button>Salvar câmera</button>
+<p id="camera-result" role="status"></p>
+</form>
+</article>
+</section>
+<section id="pessoas" hidden>
+<div class="grid">
+<article>
+<h2>Importar fotos</h2>
+<p>Selecione de 1 a 15 fotos da mesma pessoa. Use imagens nítidas com um único rosto, variando levemente o ângulo e a iluminação.</p>
+<form id="people-form">
+<label>Nome ou apelido <input name="name" maxlength="80" required></label>
+<label>Fotos de referência <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required></label>
+<small>Até 6 MB por arquivo e 32 MB por lote.</small>
+<button>Importar e cadastrar</button>
+<p id="people-result" role="status"></p>
+<ul id="rejected" class="records"></ul>
+</form>
+</article>
+<article><h2>Pessoas cadastradas</h2><ul id="people-list" class="records"></ul></article>
+</div>
+</section>
+</main>
+</body>
+</html>

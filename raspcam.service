@@ -1,0 +1,26 @@
+[Unit]
+Description=RaspCam — Monitoramento local da entrada
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=raspcam
+Group=raspcam
+WorkingDirectory=/opt/raspcam
+EnvironmentFile=/etc/raspcam.env
+Environment=RASPCAM_DATA=/var/lib/raspcam
+Environment=RASPCAM_MODELS=/opt/raspcam/models
+ExecStart=/opt/raspcam/.venv/bin/python /opt/raspcam/app.py
+StateDirectory=raspcam
+StateDirectoryMode=0700
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
